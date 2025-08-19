@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Drone Control Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #0e1b24;
+      line-height: 1.6;
+      color: #fff;
+    }
+
+    header {
+      top: 0;
+      background: linear-gradient(90deg, #0a3d62, #18375c);
+      padding: 0.5rem;
+      color: #ffffff;
+      width: 100%;
+      position: fixed;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+
+    .header-con {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      font-size: 2.2rem;
+      font-weight: bold;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1rem;
+    }
+
+    nav ul li a {
+      color: #bcd0db;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: color 0.3s ease;
+    }
+
+    nav ul li a:hover {
+      color: #82dbdf;
+    }
+
+    main {
+      padding: 120px 20px 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    .dashboard-container {
+      background-color: #142736;
+      padding: 20px;
+      border-radius: 10px;
+    }
+
+    .info-panels {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .chart-row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      margin-bottom: 30px;
+    }
+
+    .status-panel, .activity-log, .chart-box, .control-panel {
+      background-color: #1f3b4d;
+      padding: 25px;
+      border-radius: 8px;
+      border: 1px solid #2e5266;
+      flex: 1;
+      min-width: 300px;
+      min-height: 280px;
+    }
+
+    .status-panel h2, .activity-log h2, .chart-box h3 {
+      color: #82dbdf;
+      margin-bottom: 10px;
+    }
+
+    ul {
+      list-style-type: none;
+      padding-left: 0;
+    }
+
+    li {
+      margin: 8px 0;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: 180px;
+    }
+
+    button {
+      background-color: #0a3d62;
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      margin-right: 10px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #19588f;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-con">
+      <div class="header-title"><pre> Drone Control Platform</pre></div>
+      <nav>
+        <ul>
+          <li><img src="images/ICONS/home.png" width="12" height="12"><a href="index.html"> Home</a></li>
+          <li><img src="images/ICONS/map.png" width="12" height="12"><a href="tracking.html"> Drone Location</a></li>
+          <li><img src="images/ICONS/live.png" width="12" height="12"><a href="livefeed.html"> Live Feed</a></li>
+          <li><img src="images/ICONS/dashboard.png" width="12" height="12"><a href="dashboard.html"> Dashboard</a></li>
+          <li><img src="images/ICONS/mission.png" width="12" height="12"><a href="missions.html"> Missions</a></li>
+          <li><img src="images/ICONS/alert.png" width="12" height="12"><a href="alerts.html"> Alerts</a></li>
+          <li><img src="images/ICONS/team.png" width="12" height="12"><a href="team.html"> Team</a></li>
+          <li><img src="images/ICONS/login.png" width="12" height="12"><a href="login.html"> Login</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="dashboard-container">
+
+      <div class="info-panels">
+        <div class="status-panel">
+          <h2>Status Panel</h2>
+          <ul>
+            <li><strong>Battery Level:</strong> 85%</li>
+            <li><strong>Altitude:</strong> 120 meters</li>
+            <li><strong>Speed:</strong> 45 km/h</li>
+            <li><strong>Signal Strength:</strong> Strong</li>
+          </ul>
+        </div>
+
+        <div class="activity-log">
+          <h2>Activity Log</h2>
+          <ul>
+            <li>[10:55] Drone took off</li>
+            <li>[11:03] Speed peaked at 50 km/h</li>
+            <li>[11:10] Battery dropped to 80%</li>
+            <li>[11:15] Minor altitude fluctuation</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="chart-row">
+        <div class="chart-box">
+          <h3>Speed Over Time</h3>
+          <canvas id="speedChart"></canvas>
+        </div>
+        <div class="chart-box">
+          <h3>Altitude Variation</h3>
+          <canvas id="altitudeChart"></canvas>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const speedCtx = document.getElementById('speedChart').getContext('2d');
+    const speedChart = new Chart(speedCtx, {
+      type: 'line',
+      data: {
+        labels: ['10:55', '11:00', '11:05', '11:10', '11:15'],
+        datasets: [{
+          label: 'Speed (km/h)',
+          data: [40, 45, 50, 48, 45],
+          borderColor: '#82dbdf',
+          backgroundColor: 'rgba(130,219,223,0.2)',
+          fill: true, 
+          tension: 0.4
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    }); 
+
+    const altCtx = document.getElementById('altitudeChart').getContext('2d');
+    const altitudeChart = new Chart(altCtx, {
+      type: 'bar',
+      data: {
+        labels: ['10:55', '11:00', '11:05', '11:10', '11:15'],
+        datasets: [{
+          label: 'Altitude (m)',
+          data: [100, 110, 120, 115, 120],
+          backgroundColor: '#19588f'
+        }]
+      },
+      options: {
+        scales: {
+          y: { beginAtZero: true }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

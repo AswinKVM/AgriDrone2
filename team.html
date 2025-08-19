@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Drone Control Platform</title>
+        <style>
+            *{
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+                font-family: 'segoe UI','Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            }
+            
+            body {
+                background-color: #0e1b24;
+                line-height: 1.6;
+            }
+
+            header {
+                top: 0;
+                background: linear-gradient(90deg, #0a3d62, #18375c);
+                padding: 0.5rem;
+                color: #ffffff;
+                width: 100%;
+                position: fixed;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            }
+
+            .header-con{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                position: relative;
+            }
+
+            .header-title {
+                font-size:2.2rem;
+                font-weight: bold;
+            }
+
+            nav {
+                position: relative;
+            }
+
+            nav ul {
+                list-style: none;
+                display: flex;
+                gap: 1rem;
+            }
+            
+            nav ul li a {
+                color: #bcd0db;
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 1.rem;
+                transition: color 0.3s ease;
+            }
+
+            nav ul li a:hover {
+                color: #82dbdf;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="header-con">
+            <div class="header-title">  <pre> Drone Control Platform</pre></div>
+            <nav>
+                <ul>
+                    <li><img src="images/ICONS/home.png" width="12" height="12" style="vertical-align: middle;"><a href="index.html"> Home</a></li>
+                    <li><img src="images/ICONS/map.png" width="12" height="12" style="vertical-align: middle;"><a href="tracking.html"> Drone Location</a></li>
+                    <li><img src="images/ICONS/live.png" width="12" height="12" style="vertical-align: middle;"><a href="livefeed.html"> Live Feed</a></li>
+                    <li><img src="images/ICONS/dashboard.png" width="12" height="12" style="vertical-align: middle;"><a href="dashboard.html"> Dashboard</a></li>
+                    <li><img src="images/ICONS/mission.png" width="12" height="12" style="vertical-align: middle;"><a href="missions.html"> Missions</a></li>
+                    <li><img src="images/ICONS/alert.png" width="12" height="12" style="vertical-align: middle;"><a href="alerts.html"> Alerts</a></li>
+                    <li><img src="images/ICONS/team.png" width="12" height="12" style="vertical-align: middle;"><a href="team.html"> Team</a></li>
+                    <li><img src="images/ICONS/login.png" width="12" height="12" style="vertical-align: middle;"><a href="login.html"> Login</a></li>   
+                </ul>
+            </nav>
+            </div>
+        </header>
+    </body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Drone Tracker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #0e1b24;
+      line-height: 1.6;
+    }
+
+    header {
+      top: 0;
+      background: linear-gradient(90deg, #0a3d62, #18375c);
+      padding: 0.5rem;
+      color: #ffffff;
+      width: 100%;
+      position: fixed;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+
+    .header-con {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .header-title {
+      font-size: 2.2rem;
+      font-weight: bold;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1rem;
+    }
+
+    nav ul li a {
+      color: #bcd0db;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: color 0.3s ease;
+    }
+
+    nav ul li a:hover {
+      color: #82dbdf;
+    }
+
+    #map {
+      height: calc(100vh - 180px);
+      margin: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .btn {
+      text-align: center;
+      padding: 0.8rem;
+      font-size: 1rem;
+      background-color: #18375c;
+      color: #aee7f5;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+      margin-top: 80px;
+    }
+
+    .btn button {
+      background-color: #2980b9;
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      margin-left: 1rem;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #0a3d62;
+      color: #bcd0db;
+      font-size: 0.9rem;
+      border-top: 1px solid #123b55;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-con">
+      <div class="header-title"><pre> Drone Control Platform</pre></div>
+      <nav>
+        <ul>
+          <li><img src="images/ICONS/home.png" width="12" height="12"><a href="index.html"> Home</a></li>
+          <li><img src="images/ICONS/map.png" width="12" height="12"><a href="tracking.html"> Drone Location</a></li>
+          <li><img src="images/ICONS/live.png" width="12" height="12"><a href="livefeed.html"> Live Feed</a></li>
+          <li><img src="images/ICONS/dashboard.png" width="12" height="12"><a href="Dashboard.html"> Dashboard</a></li>
+          <li><img src="images/ICONS/mission.png" width="12" height="12"><a href="Missions.html"> Missions</a></li>
+          <li><img src="images/ICONS/alert.png" width="12" height="12"><a href="Alerts.html"> Alerts</a></li>
+          <li><img src="images/ICONS/team.png" width="12" height="12"><a href="Team.html"> Team</a></li>
+          <li><img src="images/ICONS/login.png" width="12" height="12"><a href="Login.html"> Login</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="btn">
+    <span id="coords">Waiting for drone location...</span>
+    <button onclick="centerOnDrone()"> Drone </button>
+  </div>
+
+  <div id="map"></div>
+
+  <footer>
+    &copy; 2025 AgriDroneTech. All rights reserved.
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let map;
+    let marker;
+    let currentLat = 0;
+    let currentLng = 0;
+    const coordsText = document.getElementById("coords");
+
+    const locationURL = "location.html"; // Plain text file with "lat,lng"
+
+    function fetchCoordinates(initial = false) {
+      fetch(locationURL)
+        .then(res => res.text())
+        .then(txt => {
+          const [lat, lng] = txt.trim().split(',').map(Number);
+          if (!isNaN(lat) && !isNaN(lng)) {
+            currentLat = lat;
+            currentLng = lng;
+            coordsText.textContent = `Current Location: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+            if (initial) {
+              map = L.map('map').setView([lat, lng], 14);
+              L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+              }).addTo(map);
+              marker = L.marker([lat, lng]).addTo(map)
+                        .bindPopup(`Drone at ${lat.toFixed(4)}, ${lng.toFixed(4)}`)
+                        .openPopup();
+            } else {
+              if (marker) {
+                marker.setLatLng([lat, lng]);
+              }
+            }
+          } else {
+            coordsText.textContent = "Invalid coordinates received.";
+          }
+        })
+        .catch(err => {
+          console.error("Error fetching location:", err);
+          coordsText.textContent = "Failed to fetch location.";
+        });
+    }
+
+    function centerOnDrone() {
+      if (map && currentLat && currentLng) {
+        map.setView([currentLat, currentLng], 14);
+        marker.bindPopup(`Drone at ${currentLat.toFixed(4)}, ${currentLng.toFixed(4)}`).openPopup();
+      }
+    }
+
+    fetchCoordinates(true);
+    setInterval(() => fetchCoordinates(false), 5000);
+  </script>
+</body>
+</html>
